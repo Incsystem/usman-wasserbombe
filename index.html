@@ -3,198 +3,63 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Händler-Übersicht – Wasserbomben</title>
+  <title>Wasserbomben Bestellen</title>
   <style>
-    body { font-family: system-ui, sans-serif; max-width: 900px; margin: 28px auto; padding: 0 16px; background: #f4f7fb; color: #16202a; }
-    .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
-    .card { background: #fff; border-radius: 14px; padding: 18px; box-shadow: 0 8px 24px rgba(0,0,0,.08); margin-bottom: 16px; }
-    .stats { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
-    .pill { background: #eef2ff; color: #1e3a8a; padding: 8px 12px; border-radius: 999px; font-weight: 600; font-size: 14px; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
-    input, select, textarea { width: 100%; box-sizing: border-box; padding: 9px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; background: #fff; color: #16202a; }
-    button, a.btn { padding: 9px 12px; border: 0; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-block; }
-    .primary { background: #2563eb; color: #fff; }
-    .secondary { background: #e2e8f0; color: #0f172a; }
-    .danger { background: #dc2626; color: #fff; }
-    table { width: 100%; border-collapse: collapse; font-size: 14px; }
-    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid #e2e8f0; }
-    .actions { display: flex; gap: 6px; flex-wrap: wrap; }
-    .sync-box { margin-top: 10px; }
-    .hint { font-size: 13px; color: #475569; margin-top: 8px; }
+    body { font-family: system-ui, sans-serif; max-width: 520px; margin: 32px auto; padding: 0 16px; background: #f4f7fb; color: #16202a; }
+    .card { background: #fff; border-radius: 14px; padding: 22px; box-shadow: 0 8px 24px rgba(0,0,0,.08); }
+    label { display: block; margin-top: 14px; font-weight: 600; }
+    input, textarea { width: 100%; box-sizing: border-box; margin-top: 6px; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 16px; background: #fff; color: #16202a; }
+    button { width: 100%; margin-top: 18px; padding: 12px 14px; border: 0; border-radius: 10px; font-size: 15px; font-weight: 600; cursor: pointer; background: #2563eb; color: #fff; }
+    .hint { margin-top: 12px; font-size: 14px; color: #475569; min-height: 20px; }
   </style>
 </head>
 <body>
-  <div class="top">
-    <h1>Händler-Übersicht</h1>
-    <a class="btn secondary" href="./index.html">Zur Kundenseite</a>
-  </div>
-
   <div class="card">
-    <div class="stats">
-      <div class="pill" id="statCount">Bestellungen: 0</div>
-      <div class="pill" id="statPacks">Packs gesamt: 0</div>
-      <div class="pill" id="statOpen">Offen: 0</div>
-    </div>
+    <h1>Wasserbomben Bestellen</h1>
+    <form id="orderForm">
+      <label for="name">Name</label>
+      <input id="name" required placeholder="Dein Name" />
 
-    <form id="addForm" class="grid">
-      <input id="name" placeholder="Name" required />
+      <label for="menge">Anzahl Packs</label>
       <input id="menge" type="number" min="1" value="1" required />
-      <select id="sorte">
-        <option value="Bunt gemischt">Bunt gemischt</option>
-        <option value="Blau">Blau</option>
-        <option value="Neon">Neon</option>
-      </select>
-      <input id="notiz" placeholder="Übergabe / Notiz" />
-      <button class="primary" type="submit">Hinzufügen</button>
+
+      <label for="notiz">Übergabe / Notiz</label>
+      <textarea id="notiz" rows="2" placeholder="z. B. Vor Stiegehaus 52a"></textarea>
+
+      <button type="button" id="copyBtn">Text kopieren</button>
+      <div class="hint" id="status"></div>
     </form>
-  </div>
-
-  <div class="card">
-    <div class="actions" style="margin-bottom: 12px;">
-      <button class="secondary" type="button" id="exportBtn">Code kopieren (anderes Gerät)</button>
-      <button class="secondary" type="button" id="importBtn">Code einfügen / laden</button>
-      <button class="danger" type="button" id="clearBtn">Alle löschen</button>
-    </div>
-
-    <table>
-      <thead>
-        <tr>
-          <th>Zeit</th>
-          <th>Name</th>
-          <th>Packs</th>
-          <th>Sorte</th>
-          <th>Notiz</th>
-          <th>Status</th>
-          <th>Aktion</th>
-        </tr>
-      </thead>
-      <tbody id="rows"></tbody>
-    </table>
-
-    <div class="sync-box">
-      <textarea id="syncText" rows="3" placeholder="Hier erscheint der Export-Code oder du fügst den Code vom anderen Gerät ein..."></textarea>
-      <div class="hint" id="msg"></div>
-    </div>
   </div>
 
   <script>
     const KEY = "wasserbomben_orders_v1";
 
-    function loadOrders() {
-      try {
-        const data = JSON.parse(localStorage.getItem(KEY) || "[]");
-        return Array.isArray(data) ? data : [];
-      } catch (_) {
-        return [];
-      }
-    }
-
-    function saveOrders(orders) {
-      localStorage.setItem(KEY, JSON.stringify(orders));
-      render();
-    }
-
-    function render() {
-      const orders = loadOrders();
-      const tbody = document.getElementById("rows");
-      tbody.innerHTML = "";
-
-      let packs = 0;
-      let open = 0;
-
-      orders.forEach((o, i) => {
-        const m = Number(o.menge || 1);
-        packs += m;
-        if (!o.done) open += 1;
-
-        const tr = document.createElement("tr");
-        tr.innerHTML = `
-          <td>${escapeHtml(o.time || "-")}</td>
-          <td>${escapeHtml(o.name || "Gast")}</td>
-          <td>${m}</td>
-          <td>${escapeHtml(o.sorte || "Bunt gemischt")}</td>
-          <td>${escapeHtml(o.notiz || "-")}</td>
-          <td>${o.done ? "Erledigt" : "Offen"}</td>
-          <td class="actions">
-            <button class="secondary" type="button" data-toggle="${i}">${o.done ? "Offen" : "Erledigt"}</button>
-            <button class="danger" type="button" data-del="${i}">Löschen</button>
-          </td>
-        `;
-        tbody.appendChild(tr);
-      });
-
-      document.getElementById("statCount").textContent = `Bestellungen: ${orders.length}`;
-      document.getElementById("statPacks").textContent = `Packs gesamt: ${packs}`;
-      document.getElementById("statOpen").textContent = `Offen: ${open}`;
-    }
-
-    function escapeHtml(str) {
-      return String(str)
-        .replaceAll("&", "&amp;")
-        .replaceAll("<", "&lt;")
-        .replaceAll(">", "&gt;")
-        .replaceAll('"', "&quot;");
-    }
-
-    document.getElementById("addForm").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const orders = loadOrders();
-      orders.unshift({
+    function getOrder() {
+      return {
         name: document.getElementById("name").value.trim() || "Gast",
         menge: Number(document.getElementById("menge").value || 1),
-        sorte: document.getElementById("sorte").value,
         notiz: document.getElementById("notiz").value.trim() || "-",
         done: false,
         time: new Date().toLocaleString("de-AT")
-      });
-      saveOrders(orders);
-      e.target.reset();
-      document.getElementById("menge").value = 1;
-    });
+      };
+    }
 
-    document.getElementById("rows").addEventListener("click", (e) => {
-      const orders = loadOrders();
-      const t = e.target.dataset.toggle;
-      const d = e.target.dataset.del;
-      if (t !== undefined) {
-        const idx = Number(t);
-        orders[idx].done = !orders[idx].done;
-        saveOrders(orders);
-      } else if (d !== undefined) {
-        const idx = Number(d);
-        orders.splice(idx, 1);
-        saveOrders(orders);
-      }
-    });
+    function buildText(o) {
+      return `Neue Wasserbomben-Bestellung:\nName: ${o.name}\nMenge: ${o.menge} Pack(s)\nNotiz: ${o.notiz}`;
+    }
 
-    document.getElementById("exportBtn").addEventListener("click", async () => {
-      const code = JSON.stringify(loadOrders());
-      const box = document.getElementById("syncText");
-      box.value = code;
-      try { await navigator.clipboard.writeText(code); } catch (_) {}
-      document.getElementById("msg").textContent = "Code kopiert. Auf dem anderen Gerät einfügen und auf „Code einfügen / laden“ klicken.";
-    });
+    function saveLocal(o) {
+      const orders = JSON.parse(localStorage.getItem(KEY) || "[]");
+      orders.unshift(o);
+      localStorage.setItem(KEY, JSON.stringify(orders));
+    }
 
-    document.getElementById("importBtn").addEventListener("click", () => {
-      const raw = document.getElementById("syncText").value.trim();
-      if (!raw) return;
-      try {
-        const parsed = JSON.parse(raw);
-        if (!Array.isArray(parsed)) throw new Error();
-        const current = loadOrders();
-        saveOrders([...parsed, ...current]);
-        document.getElementById("msg").textContent = "Bestellungen vom anderen Gerät übernommen.";
-      } catch (_) {
-        document.getElementById("msg").textContent = "Ungültiger Code – bitte genau den kopierten Export-Code einfügen.";
-      }
+    document.getElementById("copyBtn").addEventListener("click", async () => {
+      const o = getOrder();
+      saveLocal(o);
+      try { await navigator.clipboard.writeText(buildText(o)); } catch (_) {}
+      document.getElementById("status").textContent = "Text kopiert und gespeichert.";
     });
-
-    document.getElementById("clearBtn").addEventListener("click", () => {
-      saveOrders([]);
-      document.getElementById("msg").textContent = "Alle Bestellungen gelöscht.";
-    });
-
-    render();
   </script>
 </body>
 </html>
