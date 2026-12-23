@@ -1,429 +1,110 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Usman Wasserbombe – Bestellen</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Font: Inter -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-    <style>
-        body {
-            font-family: 'Inter', sans-serif;
-            background: linear-gradient(165deg, #f0f9ff 0%, #e0f2fe 55%, #f8fafc 100%);
-            min-height: 100vh;
-            -webkit-tap-highlight-color: transparent;
-        }
-        /* Pop-Animation beim Tippen auf die Wasserbombe */
-        @keyframes balloonPop {
-            0% { transform: scale(1); }
-            35% { transform: scale(0.9); }
-            70% { transform: scale(1.07); }
-            100% { transform: scale(1); }
-        }
-        .balloon-pop {
-            animation: balloonPop 0.28s ease-out;
-        }
-        /* Sanftes Schweben der Wasserbombe */
-        @keyframes floatSlow {
-            0%, 100% { transform: translateY(0px); }
-            50% { transform: translateY(-6px); }
-        }
-        .float-slow {
-            animation: floatSlow 3.6s ease-in-out infinite;
-        }
-        /* Wassertropfen-Welle beim Klick */
-        @keyframes dropletBurst {
-            0% { transform: scale(0.8); opacity: 0.9; }
-            100% { transform: scale(1.4); opacity: 0; }
-        }
-        .droplet-burst {
-            animation: dropletBurst 0.45s ease-out forwards;
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wasserbomben Bestellen</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 520px; margin: 32px auto; padding: 0 16px; background: #f4f7fb; color: #16202a; }
+    .card { background: #fff; border-radius: 14px; padding: 22px; box-shadow: 0 8px 24px rgba(0,0,0,.08); }
+    label { display: block; margin-top: 14px; font-weight: 600; }
+    input, select, textarea { width: 100%; box-sizing: border-box; margin-top: 6px; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 16px; }
+    .row { display: flex; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
+    button, a.btn { flex: 1; text-align: center; text-decoration: none; padding: 12px 14px; border: 0; border-radius: 10px; font-size: 15px; font-weight: 600; cursor: pointer; }
+    .copy { background: #2563eb; color: #fff; }
+    .mail { background: #0f172a; color: #fff; }
+    .wa { background: #16a34a; color: #fff; }
+    .hint { margin-top: 12px; font-size: 14px; color: #475569; min-height: 20px; }
+    .top-link { display: inline-block; margin-bottom: 12px; font-size: 14px; color: #2563eb; text-decoration: none; }
+  </style>
 </head>
-<body class="text-slate-800 antialiased pb-32">
+<body>
+  <a class="top-link" href="./admin.html">Zur Übersicht (admin.html)</a>
+  <div class="card">
+    <h1>Wasserbomben Bestellen</h1>
+    <form id="orderForm">
+      <label for="name">Name</label>
+      <input id="name" required placeholder="Dein Name" />
 
-    <!-- Header: Nur das Logo (keine Tabs, keine Badges, keine Admin-Ansicht) -->
-    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-sky-100 shadow-sm">
-        <div class="max-w-lg mx-auto px-4 py-3 flex justify-center">
-            <!-- Inline-SVG-Logo: "Usman Wasserbombe" mit geschwungenem Lächeln-Pfeil -->
-            <svg class="h-14 sm:h-16 w-auto" viewBox="0 0 360 112" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Usman Wasserbombe Logo">
-                <!-- Großes W -->
-                <text x="12" y="68" fill="#000000" font-family="Inter, Arial, sans-serif" font-weight="900" font-size="60" letter-spacing="-2">W</text>
-                <!-- Kleineres "Usman" oben neben dem W -->
-                <text x="80" y="34" fill="#000000" font-family="Inter, Arial, sans-serif" font-weight="800" font-size="31" letter-spacing="-0.5">Usman</text>
-                <!-- "asserbombe" direkt darunter -->
-                <text x="77" y="68" fill="#000000" font-family="Inter, Arial, sans-serif" font-weight="900" font-size="44" letter-spacing="-1">asserbombe</text>
-                <!-- Geschwungener schwarzer Pfeil nach rechts -->
-                <path d="M14 78 C110 112, 230 112, 336 74" stroke="#000000" stroke-width="7.5" stroke-linecap="round" fill="none"/>
-                <!-- Pfeilspitze -->
-                <path d="M318 66 L341 72 L329 92" stroke="#000000" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-            </svg>
-        </div>
-    </header>
+      <label for="menge">Anzahl Packs</label>
+      <input id="menge" type="number" min="1" value="1" required />
 
-    <!-- Hauptbereich -->
-    <main class="max-w-lg mx-auto px-4 pt-5">
+      <label for="farbe">Sorte / Farbe</label>
+      <select id="farbe">
+        <option>Bunt gemischt</option>
+        <option>Blau</option>
+        <option>Neon</option>
+      </select>
 
-        <!-- Freundlicher Hinweis-Toast (ersetzt alert) -->
-        <div id="toast" class="hidden fixed top-24 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md rounded-2xl px-4 py-3.5 shadow-xl border flex items-center gap-3 transition-all duration-300">
-            <span id="toast-icon" class="text-xl"></span>
-            <p id="toast-message" class="text-sm font-semibold flex-1"></p>
-        </div>
+      <label for="notiz">Übergabe / Notiz</label>
+      <textarea id="notiz" rows="2" placeholder="Optional"></textarea>
 
-        <!-- ==================== KUNDEN-BESTELLFORMULAR ==================== -->
-        <section id="order-form-view" class="space-y-4">
+      <div class="row">
+        <button class="copy" type="button" id="copyBtn">Text kopieren</button>
+        <a class="btn mail" id="mailBtn" href="#">E-Mail</a>
+        <a class="btn wa" id="waBtn" href="#" target="_blank" rel="noopener">WhatsApp</a>
+      </div>
+      <div class="hint" id="status"></div>
+    </form>
+  </div>
 
-            <!-- Produkt-Karte mit anklickbarer Wasserbombe -->
-            <div class="bg-white rounded-3xl p-5 shadow-md shadow-sky-900/5 border border-sky-100 text-center">
-                <div class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-sky-50 text-sky-700 text-xs font-extrabold border border-sky-200">
-                    <span>💧</span>
-                    <span>0,10 € pro Stück</span>
-                </div>
+  <script>
+    const KEY = "wasserbomben_orders_v1";
+    const EMAIL = "usmantech95@gmail.com";
+    const WHATSAPP_NUMMER = "";
 
-                <!-- Große anklickbare Wasserbombe -->
-                <div class="relative flex flex-col items-center justify-center my-3">
-                    <button id="balloon-click-btn" type="button" aria-label="Wasserbombe hinzufügen" class="group relative focus:outline-none cursor-pointer select-none float-slow p-2">
-                        <!-- Animierter Wassertropfen-Ring -->
-                        <span id="balloon-ripple" class="pointer-events-none absolute inset-4 rounded-full border-4 border-sky-300 opacity-0"></span>
+    function getOrder() {
+      return {
+        name: document.getElementById("name").value.trim() || "Gast",
+        menge: Number(document.getElementById("menge").value || 1),
+        sorte: document.getElementById("farbe").value,
+        notiz: document.getElementById("notiz").value.trim() || "-",
+        done: false,
+        time: new Date().toLocaleString("de-AT")
+      };
+    }
 
-                        <svg id="balloon-svg" class="w-40 h-40 sm:w-44 sm:h-44 drop-shadow-xl transition-transform group-active:scale-95" viewBox="0 0 200 220" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <defs>
-                                <radialGradient id="waterGrad" cx="35%" cy="28%" r="68%">
-                                    <stop offset="0%" stop-color="#a5f3fc"/>
-                                    <stop offset="40%" stop-color="#06b6d4"/>
-                                    <stop offset="100%" stop-color="#0284c7"/>
-                                </radialGradient>
-                            </defs>
-                            <!-- Wassertropfen um die Bombe -->
-                            <circle cx="28" cy="68" r="6" fill="#22d3ee" opacity="0.85"/>
-                            <circle cx="174" cy="58" r="5" fill="#0ea5e9" opacity="0.75"/>
-                            <circle cx="168" cy="148" r="7" fill="#67e8f9" opacity="0.9"/>
-                            <circle cx="34" cy="152" r="4.5" fill="#0284c7" opacity="0.65"/>
-                            <path d="M22 108 C18 100, 14 106, 18 112 C21 116, 25 112, 22 108 Z" fill="#38bdf8" opacity="0.8"/>
-                            <path d="M180 102 C184 94, 188 100, 184 106 C181 110, 177 106, 180 102 Z" fill="#22d3ee" opacity="0.8"/>
-                            <!-- Knoten -->
-                            <path d="M89 175 L100 163 L111 175 L115 188 C108 193 92 193 85 188 Z" fill="#0369a1"/>
-                            <!-- Hauptkörper -->
-                            <path d="M100 16 C52 16 25 56 25 101 C25 143 64 166 100 172 C136 166 175 143 175 101 C175 56 148 16 100 16 Z" fill="url(#waterGrad)"/>
-                            <!-- Glanzlicht -->
-                            <path d="M62 56 C48 70 43 88 45 106" stroke="#ecfeff" stroke-width="11" stroke-linecap="round" opacity="0.82"/>
-                            <circle cx="74" cy="40" r="6" fill="#ecfeff" opacity="0.88"/>
-                            <!-- Freundliches Gesicht -->
-                            <circle cx="80" cy="100" r="5.5" fill="#082f49"/>
-                            <circle cx="120" cy="100" r="5.5" fill="#082f49"/>
-                            <circle cx="82" cy="98" r="2" fill="#ffffff"/>
-                            <circle cx="122" cy="98" r="2" fill="#ffffff"/>
-                            <path d="M88 117 Q100 129 112 117" stroke="#082f49" stroke-width="4.5" stroke-linecap="round" fill="none"/>
-                        </svg>
+    function buildText(o) {
+      return `Neue Wasserbomben-Bestellung:\nName: ${o.name}\nMenge: ${o.menge} Pack(s)\nSorte: ${o.sorte}\nNotiz: ${o.notiz}`;
+    }
 
-                        <span class="absolute bottom-3 right-2 bg-white text-sky-700 font-extrabold text-xs px-3 py-1 rounded-full shadow-md border border-sky-200">
-                            +1 Tippen
-                        </span>
-                    </button>
-                    <p class="text-xs font-medium text-slate-400">Tippe auf die Wasserbombe oder nutze − / +</p>
-                </div>
+    function saveLocal(o) {
+      const orders = JSON.parse(localStorage.getItem(KEY) || "[]");
+      orders.unshift(o);
+      localStorage.setItem(KEY, JSON.stringify(orders));
+    }
 
-                <!-- Große Minus / Plus Buttons & Mengenanzeige -->
-                <div class="flex items-center justify-center gap-4 mt-2">
-                    <button id="qty-minus" type="button" aria-label="Menge verringern" class="w-16 h-16 rounded-2xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-800 text-3xl font-bold flex items-center justify-center transition-all border border-slate-200 shadow-sm">
-                        −
-                    </button>
-                    <div class="min-w-[104px] bg-sky-50 border border-sky-200 rounded-2xl py-2.5 px-4">
-                        <div id="qty-display" class="text-3xl font-extrabold text-sky-700 leading-none">1</div>
-                        <div class="text-[11px] font-bold text-sky-500 mt-1 uppercase tracking-wide">Stück</div>
-                    </div>
-                    <button id="qty-plus" type="button" aria-label="Menge erhöhen" class="w-16 h-16 rounded-2xl bg-gradient-to-br from-cyan-500 to-sky-600 hover:from-cyan-400 hover:to-sky-500 active:scale-95 text-white text-3xl font-bold flex items-center justify-center transition-all shadow-md shadow-sky-300/60">
-                        +
-                    </button>
-                </div>
-            </div>
+    function syncLinks() {
+      const o = getOrder();
+      const text = buildText(o);
+      document.getElementById("mailBtn").href =
+        `mailto:${encodeURIComponent(EMAIL)}?subject=${encodeURIComponent("Wasserbomben Bestellung")}&body=${encodeURIComponent(text)}`;
+      document.getElementById("waBtn").href = WHATSAPP_NUMMER
+        ? `https://wa.me/${WHATSAPP_NUMMER}?text=${encodeURIComponent(text)}`
+        : `https://wa.me/?text=${encodeURIComponent(text)}`;
+      return { o, text };
+    }
 
-            <!-- Toggle/Checkbox-Karte: Mit Sackerl (+0,05 €) -->
-            <label for="bag-checkbox" class="flex items-center justify-between gap-3 bg-white rounded-3xl p-4 shadow-md shadow-sky-900/5 border border-sky-100 cursor-pointer select-none transition-all hover:border-sky-300 active:scale-[0.99]">
-                <div class="flex items-center gap-3.5">
-                    <div class="w-12 h-12 rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-center text-2xl">
-                        🛍️
-                    </div>
-                    <div>
-                        <div class="font-bold text-slate-900 text-base">Mit Sackerl</div>
-                        <div class="text-xs font-medium text-slate-500">Zum einfachen Tragen</div>
-                    </div>
-                </div>
-                <div class="flex items-center gap-3">
-                    <span class="text-xs sm:text-sm font-extrabold text-sky-700 bg-sky-50 px-2.5 py-1 rounded-xl border border-sky-200">+0,05 €</span>
-                    <input id="bag-checkbox" type="checkbox" class="w-6 h-6 rounded-lg accent-sky-600 cursor-pointer">
-                </div>
-            </label>
+    document.getElementById("orderForm").addEventListener("input", syncLinks);
 
-            <!-- Eingabefelder: Name & Treffpunkt -->
-            <div class="bg-white rounded-3xl p-5 shadow-md shadow-sky-900/5 border border-sky-100 space-y-4">
-                <div>
-                    <label for="customer-name" class="block text-sm font-bold text-slate-700 mb-1.5">Dein Name</label>
-                    <input id="customer-name" type="text" placeholder="z. B. Lukas" autocomplete="name"
-                        class="w-full px-4 py-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-400 focus:bg-white transition-all">
-                </div>
+    document.getElementById("copyBtn").addEventListener("click", async () => {
+      const { o, text } = syncLinks();
+      saveLocal(o);
+      try { await navigator.clipboard.writeText(text); } catch (_) {}
+      document.getElementById("status").textContent = "Kopiert und lokal gespeichert.";
+    });
 
-                <div>
-                    <label for="customer-location" class="block text-sm font-bold text-slate-700 mb-1.5">Wo soll ich es hinbringen?</label>
-                    <input id="customer-location" type="text" placeholder="z. B. vor 52a Stieghaus"
-                        class="w-full px-4 py-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-400 focus:bg-white transition-all">
-                </div>
-            </div>
-        </section>
+    document.getElementById("mailBtn").addEventListener("click", () => {
+      const { o } = syncLinks();
+      saveLocal(o);
+    });
 
-        <!-- ==================== BESTÄTIGUNGSKARTE NACH ABSENDEN ==================== -->
-        <section id="confirmation-view" class="hidden">
-            <div class="bg-white rounded-3xl p-6 shadow-lg shadow-sky-900/10 border border-sky-100 text-center space-y-4">
-                <div class="w-16 h-16 mx-auto rounded-full bg-emerald-50 border border-emerald-200 flex items-center justify-center text-3xl">
-                    ✅
-                </div>
-                <div>
-                    <h2 class="text-2xl font-extrabold text-slate-900">Bestellung abgeschickt!</h2>
-                    <p class="text-sm text-slate-500 mt-1">Vielen Dank! Hier ist deine Zusammenfassung:</p>
-                </div>
+    document.getElementById("waBtn").addEventListener("click", () => {
+      const { o } = syncLinks();
+      saveLocal(o);
+    });
 
-                <!-- Zusammenfassung -->
-                <div class="bg-sky-50/70 rounded-2xl p-4 border border-sky-100 text-left space-y-2.5 text-sm">
-                    <div class="flex justify-between gap-2">
-                        <span class="text-slate-500 font-medium">Name</span>
-                        <span id="confirm-name" class="font-bold text-slate-900 text-right"></span>
-                    </div>
-                    <div class="flex justify-between gap-2">
-                        <span class="text-slate-500 font-medium">Menge</span>
-                        <span id="confirm-qty" class="font-bold text-slate-900 text-right"></span>
-                    </div>
-                    <div class="flex justify-between gap-2">
-                        <span class="text-slate-500 font-medium">Sackerl</span>
-                        <span id="confirm-bag" class="font-bold text-slate-900 text-right"></span>
-                    </div>
-                    <div class="flex justify-between gap-2">
-                        <span class="text-slate-500 font-medium">Ort</span>
-                        <span id="confirm-location" class="font-bold text-slate-900 text-right"></span>
-                    </div>
-                    <div class="pt-2.5 mt-1 border-t border-sky-200 flex justify-between items-center">
-                        <span class="text-slate-700 font-bold">Gesamtpreis</span>
-                        <span id="confirm-total" class="text-xl font-extrabold text-sky-700"></span>
-                    </div>
-                </div>
-
-                <div class="bg-amber-50 border border-amber-200 text-amber-800 rounded-2xl py-2.5 px-4 text-xs font-extrabold">
-                    💵 Barzahlung bei Übergabe
-                </div>
-
-                <button id="new-order-btn" type="button" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-cyan-500 to-sky-600 hover:from-cyan-400 hover:to-sky-500 active:scale-[0.98] text-white font-extrabold text-sm shadow-md shadow-sky-300/60 transition-all">
-                    Neue Bestellung
-                </button>
-            </div>
-        </section>
-
-    </main>
-
-    <!-- Fixierte untere Preis-Leiste -->
-    <div id="bottom-order-bar" class="fixed bottom-0 left-0 right-0 z-30 bg-white/95 backdrop-blur-md border-t border-sky-200 shadow-[0_-8px_28px_rgba(2,132,199,0.12)]">
-        <div class="max-w-lg mx-auto px-4 py-3 flex items-center justify-between gap-3">
-            <div class="min-w-0">
-                <div id="total-price-display" class="text-2xl font-extrabold text-slate-900 leading-none">0,10 €</div>
-                <div id="breakdown-display" class="text-[11px] font-semibold text-slate-500 mt-1 truncate">1x Wasserbombe</div>
-            </div>
-            <button id="submit-order-btn" type="button" class="shrink-0 py-3.5 px-4 sm:px-5 rounded-2xl bg-gradient-to-r from-cyan-500 to-sky-600 hover:from-cyan-400 hover:to-sky-500 active:scale-[0.98] text-white font-extrabold text-xs sm:text-sm shadow-lg shadow-sky-300/60 transition-all">
-                Jetzt bestellen (Barzahlung)
-            </button>
-        </div>
-    </div>
-
-    <script>
-        (function () {
-            // Gemeinsamer localStorage-Key für Kunden-App und Händler-App
-            const STORAGE_KEY = 'usman_wasserbomben_orders';
-            const PRICE_BALLOON_CENTS = 10; // 0,10 €
-            const PRICE_BAG_CENTS = 5;      // 0,05 €
-
-            let quantity = 1;
-            let hasBag = false;
-            let toastTimer = null;
-
-            // DOM-Elemente
-            const orderFormView = document.getElementById('order-form-view');
-            const confirmationView = document.getElementById('confirmation-view');
-            const bottomOrderBar = document.getElementById('bottom-order-bar');
-
-            const balloonClickBtn = document.getElementById('balloon-click-btn');
-            const balloonSvg = document.getElementById('balloon-svg');
-            const balloonRipple = document.getElementById('balloon-ripple');
-            const qtyMinus = document.getElementById('qty-minus');
-            const qtyPlus = document.getElementById('qty-plus');
-            const qtyDisplay = document.getElementById('qty-display');
-            const bagCheckbox = document.getElementById('bag-checkbox');
-            const customerNameInput = document.getElementById('customer-name');
-            const customerLocationInput = document.getElementById('customer-location');
-            const totalPriceDisplay = document.getElementById('total-price-display');
-            const breakdownDisplay = document.getElementById('breakdown-display');
-            const submitOrderBtn = document.getElementById('submit-order-btn');
-            const newOrderBtn = document.getElementById('new-order-btn');
-
-            const confirmName = document.getElementById('confirm-name');
-            const confirmQty = document.getElementById('confirm-qty');
-            const confirmBag = document.getElementById('confirm-bag');
-            const confirmLocation = document.getElementById('confirm-location');
-            const confirmTotal = document.getElementById('confirm-total');
-
-            const toastEl = document.getElementById('toast');
-            const toastIcon = document.getElementById('toast-icon');
-            const toastMessage = document.getElementById('toast-message');
-
-            // Cent-Betrag als Euro-Text mit Komma formatieren (z. B. 55 -> "0,55 €")
-            function formatEuro(cents) {
-                return (cents / 100).toFixed(2).replace('.', ',') + ' €';
-            }
-
-            // Aktuelle Uhrzeit als HH:MM Uhr
-            function formatCurrentTime(ms) {
-                const d = new Date(ms);
-                const hh = String(d.getHours()).padStart(2, '0');
-                const mm = String(d.getMinutes()).padStart(2, '0');
-                return `${hh}:${mm} Uhr`;
-            }
-
-            // Kurzen, freundlichen Hinweis anzeigen
-            function showToast(msg, type) {
-                clearTimeout(toastTimer);
-                toastMessage.textContent = msg;
-                toastEl.className = 'fixed top-24 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md rounded-2xl px-4 py-3.5 shadow-xl border flex items-center gap-3 transition-all duration-300';
-                if (type === 'error') {
-                    toastEl.classList.add('bg-amber-50', 'border-amber-200', 'text-amber-900');
-                    toastIcon.textContent = '💡';
-                } else {
-                    toastEl.classList.add('bg-white', 'border-sky-200', 'text-slate-800');
-                    toastIcon.textContent = '💧';
-                }
-                toastTimer = setTimeout(() => toastEl.classList.add('hidden'), 3200);
-            }
-
-            // Live-Preisanzeige aktualisieren
-            function updateSummary() {
-                const totalCents = (quantity * PRICE_BALLOON_CENTS) + (hasBag ? PRICE_BAG_CENTS : 0);
-                qtyDisplay.textContent = quantity;
-                totalPriceDisplay.textContent = formatEuro(totalCents);
-                breakdownDisplay.textContent = hasBag
-                    ? `${quantity}x Wasserbombe + Sackerl`
-                    : `${quantity}x Wasserbombe`;
-            }
-
-            // Klick-/Wassertropfen-Animation abspielen
-            function playBalloonAnimation() {
-                balloonSvg.classList.remove('balloon-pop');
-                balloonRipple.classList.remove('droplet-burst');
-                void balloonSvg.offsetWidth; // Reflow für erneute Animation
-                balloonSvg.classList.add('balloon-pop');
-                balloonRipple.classList.add('droplet-burst');
-            }
-
-            // Bestellung sicher in localStorage speichern
-            function saveOrderToStorage(newOrder) {
-                try {
-                    const raw = localStorage.getItem(STORAGE_KEY);
-                    const existing = raw ? JSON.parse(raw) : [];
-                    const list = Array.isArray(existing) ? existing : [];
-                    list.unshift(newOrder);
-                    localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
-                } catch (e) {
-                    console.error('Fehler beim Speichern in localStorage:', e);
-                }
-            }
-
-            // Event-Listener
-            balloonClickBtn.addEventListener('click', () => {
-                quantity += 1;
-                playBalloonAnimation();
-                updateSummary();
-            });
-
-            qtyPlus.addEventListener('click', () => {
-                quantity += 1;
-                playBalloonAnimation();
-                updateSummary();
-            });
-
-            qtyMinus.addEventListener('click', () => {
-                if (quantity > 1) {
-                    quantity -= 1;
-                    updateSummary();
-                }
-            });
-
-            bagCheckbox.addEventListener('change', (e) => {
-                hasBag = e.target.checked;
-                updateSummary();
-            });
-
-            // Bestellung absenden
-            submitOrderBtn.addEventListener('click', () => {
-                const name = customerNameInput.value.trim();
-                const location = customerLocationInput.value.trim();
-
-                if (!name) {
-                    showToast('Bitte gib noch deinen Namen ein.', 'error');
-                    customerNameInput.focus();
-                    return;
-                }
-                if (!location) {
-                    showToast('Bitte schreib noch dazu, wo ich es hinbringen soll.', 'error');
-                    customerLocationInput.focus();
-                    return;
-                }
-                if (quantity <= 0) {
-                    showToast('Bitte wähle mindestens 1 Wasserbombe aus.', 'error');
-                    return;
-                }
-
-                const totalCents = (quantity * PRICE_BALLOON_CENTS) + (hasBag ? PRICE_BAG_CENTS : 0);
-                const newOrder = {
-                    id: 'ord-' + Date.now(),
-                    name: name,
-                    location: location,
-                    quantity: quantity,
-                    hasBag: hasBag,
-                    totalCents: totalCents,
-                    timeText: formatCurrentTime(Date.now()),
-                    done: false
-                };
-
-                saveOrderToStorage(newOrder);
-
-                // Bestätigungskarte befüllen & anzeigen
-                confirmName.textContent = name;
-                confirmQty.textContent = `${quantity}x Wasserbombe`;
-                confirmBag.textContent = hasBag ? 'Mit Sackerl (+0,05 €)' : 'Ohne Sackerl';
-                confirmLocation.textContent = location;
-                confirmTotal.textContent = formatEuro(totalCents);
-
-                orderFormView.classList.add('hidden');
-                bottomOrderBar.classList.add('hidden');
-                confirmationView.classList.remove('hidden');
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-            });
-
-            // Neue Bestellung starten
-            newOrderBtn.addEventListener('click', () => {
-                quantity = 1;
-                hasBag = false;
-                bagCheckbox.checked = false;
-                customerNameInput.value = '';
-                customerLocationInput.value = '';
-                updateSummary();
-
-                confirmationView.classList.add('hidden');
-                orderFormView.classList.remove('hidden');
-                bottomOrderBar.classList.remove('hidden');
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-            });
-
-            // Initialisierung
-            updateSummary();
-        })();
-    </script>
+    syncLinks();
+  </script>
 </body>
 </html>
